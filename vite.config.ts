@@ -5,25 +5,10 @@ import AutoImport from 'unplugin-auto-import/vite'
 import IconsResolver from 'unplugin-icons/resolver'
 import Icons from 'unplugin-icons/vite'
 import Components from 'unplugin-vue-components/vite'
-import { VueRouterAutoImports } from 'unplugin-vue-router'
-import VueRouter from 'unplugin-vue-router/vite'
 import { URL, fileURLToPath } from 'url'
-import { defineConfig, type Plugin } from 'vite'
-// import VueDevTools from 'vite-plugin-vue-devtools'
-import { defineViteConfig as define } from './define.config'
+import { defineConfig } from 'vite'
+import Pages from 'vite-plugin-pages'
 import manifest from './manifest.config'
-import packageJson from './package.json'
-
-const transformHtmlPlugin = (data) =>
-  <Plugin>{
-    name: 'transform-html',
-    transformIndexHtml: {
-      order: 'pre',
-      handler(html) {
-        return html.replace(/<%=\s*(\w+)\s*%>/gi, (match, p1) => data[p1] || '')
-      },
-    },
-  }
 
 // https://vitejs.dev/config/
 export default defineConfig({
@@ -35,28 +20,36 @@ export default defineConfig({
     },
   },
   plugins: [
-    crx({ manifest }),
+    // legacy({
+    //   targets: ['defaults'],
+    // }),
 
-    VueRouter({
-      root: '.',
-      // Add your own custom pages here. Just add it to the array. Example: 'src/welcome/pages'
-      routesFolder: [
-        { src: 'src/pages', path: 'common/' },
-        { src: 'src/content-script/iframe/pages', path: 'iframe/' },
-        { src: 'src/options/pages', path: 'options/' },
-        { src: 'src/popup/pages', path: 'popup/' },
-        { src: 'src/setup/pages', path: 'setup/' },
-      ],
-      dts: 'src/typed-router.d.ts',
-      extensions: ['.vue'],
+    crx({
+      manifest,
+      browser: 'chrome',
     }),
 
     vue(),
 
-    // VueDevTools(),
+    Pages({
+      dirs: [
+        {
+          dir: 'src/pages',
+          baseRoute: '',
+        },
+        {
+          dir: 'src/popup/pages',
+          baseRoute: 'popup',
+        },
+        {
+          dir: 'src/content-script/iframe/pages',
+          baseRoute: 'iframe',
+        },
+      ],
+    }),
 
     AutoImport({
-      imports: ['vue', VueRouterAutoImports, 'vue/macros', '@vueuse/core'],
+      imports: ['vue', 'vue-router', 'vue/macros', '@vueuse/core'],
       dts: 'src/auto-imports.d.ts',
       dirs: ['src/composables/'],
     }),
@@ -85,7 +78,7 @@ export default defineConfig({
     // rewrite assets to use relative path
     {
       name: 'assets-rewrite',
-      order: 'post',
+      enforce: 'post',
       apply: 'build',
       transformIndexHtml(html, { path }) {
         return html.replace(
@@ -94,30 +87,29 @@ export default defineConfig({
         )
       },
     },
-
-    transformHtmlPlugin({
-      HTML_TITLE: packageJson.displayName || packageJson.name,
-    }),
   ],
-  define,
   build: {
     rollupOptions: {
       input: {
         iframe: 'src/content-script/iframe/index.html',
-        setup: 'src/setup/index.html',
+        popup: 'src/popup/index.html',
       },
     },
+    minify: 'terser',
+    terserOptions: {},
+    outDir: 'dist/chrome',
   },
   server: {
     port: 8888,
     strictPort: true,
     hmr: {
       port: 8889,
-      overlay: true,
+      overlay: false,
     },
   },
   optimizeDeps: {
     include: ['vue', '@vueuse/core'],
     exclude: ['vue-demi'],
   },
+  assetsInclude: ['src/assets/*/**'],
 })

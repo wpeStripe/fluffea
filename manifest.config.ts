@@ -1,5 +1,5 @@
 import { defineManifest } from '@crxjs/vite-plugin'
-import packageJson from './package.json'
+import packageJson from './package.json' assert { type: 'json' }
 
 const { version, name, description, displayName } = packageJson
 // Convert from Semver (example: 0.1.0-beta6)
@@ -17,12 +17,13 @@ export default defineManifest(async (env) => ({
   // semver is OK in "version_name"
   version_name: version,
   manifest_version: 3,
-  // key: 'ekgmcbpgglflmgcfajnglpbcbdccnnje',
+  // key: '',
   action: {
-    default_popup: 'src/popup/index.html',
+    // default_popup: 'src/popup/index.html',
   },
   background: {
     service_worker: 'src/background/index.ts',
+    type: 'module',
   },
   content_scripts: [
     {
@@ -32,8 +33,23 @@ export default defineManifest(async (env) => ({
       run_at: 'document_end',
     },
   ],
-  host_permissions: ['*://*/*'],
-  options_page: 'src/options/index.html',
-  permissions: ['storage'],
-  web_accessible_resources: [],
+  offline_enabled: false,
+  host_permissions: [],
+  permissions: ['storage', 'tabs', 'background'],
+  web_accessible_resources: [
+    {
+      matches: ['*://*/*'],
+      resources: ['src/content-script/index.ts'],
+    },
+    {
+      matches: ['*://*/*'],
+      resources: ['src/content-script/iframe/index.html'],
+    },
+  ],
+  icons: {
+    16: 'src/assets/logo.png',
+    24: 'src/assets/logo.png',
+    32: 'src/assets/logo.png',
+    128: 'src/assets/logo.png',
+  },
 }))
