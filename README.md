@@ -1,6 +1,6 @@
-# Vite Vue 3 Browser Extension (Manifest V3)
+# MKube
 
-[![Build Status](https://github.com/mubaidr/vite-vue3-browser-extension-v3/actions/workflows/build.yml/badge.svg)](https://github.com/mubaidr/vite-vue3-browser-extension-v3/actions/workflows/build.yml)
+[![Build Status](https://github.com/mubaidr/MKube/actions/workflows/build.yml/badge.svg)](https://github.com/mubaidr/MKube/actions/workflows/build.yml)
 
 A modern, opinionated starter template for building browser extensions using [Vite](https://vitejs.dev/), [Vue 3](https://vuejs.org/), and Manifest V3. Supports Chrome, Firefox, and more. Includes pre-configured routing, state management, composables, and a rich set of UI components from Nuxt/UI v3.
 
@@ -31,7 +31,7 @@ A modern, opinionated starter template for building browser extensions using [Vi
 ### Quick Start
 
 ```bash
-pnpx degit mubaidr/vite-vue3-browser-extension-v3 my-webext
+pnpx degit mubaidr/MKube my-webext
 cd my-webext
 pnpm install
 pnpm dev
